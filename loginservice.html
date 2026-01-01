@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>회원 관리 시스템 - 관리자 모드</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&family=Noto+Sans+KR:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/icon?family=Material+Icons"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --main-purple: #8a7fff;
+        --bg-gray: #f8f9fa;
+        --border-color: #eee;
+        --text-dark: #333;
+        --sun-red: #ff5f5f;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Noto Sans KR", sans-serif;
+        background-color: var(--bg-gray);
+        color: var(--text-dark);
+        padding: 40px 20px;
+      }
+
+      .admin-container {
+        max-width: 1300px;
+        margin: 0 auto;
+        background: #fff;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        position: relative;
+      }
+
+      .admin-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        border-bottom: 2px solid var(--main-purple);
+        padding-bottom: 15px;
+      }
+      .admin-header h1 {
+        font-size: 24px;
+        color: var(--main-purple);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      /* 인포 및 툴팁 */
+      .info-container {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        margin-left: 10px;
+        vertical-align: middle;
+      }
+      .info-icon {
+        color: #ccc;
+        cursor: help;
+        font-size: 22px;
+        transition: 0.3s;
+      }
+      .info-icon:hover {
+        color: var(--main-purple);
+      }
+      .tooltip {
+        visibility: hidden;
+        width: 450px;
+        background-color: #333;
+        color: #fff;
+        text-align: left;
+        border-radius: 12px;
+        padding: 15px;
+        position: absolute;
+        z-index: 100;
+        left: 35px;
+        top: 50%;
+        transform: translateY(-50%);
+        opacity: 0;
+        transition: opacity 0.3s;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        font-size: 13px;
+        line-height: 1.6;
+        pointer-events: none;
+      }
+      .tooltip::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        right: 100%;
+        margin-top: -5px;
+        border-width: 5px;
+        border-style: solid;
+        border-color: transparent #333 transparent transparent;
+      }
+      .info-container:hover .tooltip {
+        visibility: visible;
+        opacity: 1;
+      }
+      .tooltip b {
+        color: var(--main-purple);
+        display: inline-block;
+        width: 65px;
+      }
+
+      /* 테이블 */
+      .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        border-radius: 10px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1000px;
+      }
+      th {
+        background-color: #fcfcfc;
+        color: #777;
+        font-weight: 600;
+        font-size: 14px;
+        padding: 15px;
+        border-bottom: 2px solid var(--border-color);
+        text-align: center;
+      }
+      td {
+        padding: 12px 10px;
+        border-bottom: 1px solid var(--border-color);
+        font-size: 14px;
+        text-align: center;
+        vertical-align: middle;
+      }
+      tr:hover {
+        background-color: #f9f8ff;
+      }
+
+      .grade-select {
+        padding: 6px 10px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        font-size: 13px;
+        cursor: pointer;
+        outline: none;
+        background: #fff;
+      }
+      .del-btn {
+        background: none;
+        border: 1px solid #ffcccc;
+        color: var(--sun-red);
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: 0.2s;
+      }
+      .del-btn:hover {
+        background: var(--sun-red);
+        color: #fff;
+        border-color: var(--sun-red);
+      }
+
+      .back-btn {
+        text-decoration: none;
+        color: #666;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      /* 탈퇴 확인 커스텀 모달 */
+      .confirm-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+      }
+      .modal-content {
+        background: #fff;
+        padding: 30px;
+        border-radius: 20px;
+        text-align: center;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        width: 350px;
+        animation: fadeIn 0.3s;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .modal-content h3 {
+        font-size: 18px;
+        margin-bottom: 20px;
+        color: #333;
+      }
+      .modal-btns {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+      }
+      .btn {
+        padding: 10px 25px;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .btn-yes {
+        background: var(--sun-red);
+        color: #fff;
+      }
+      .btn-no {
+        background: #eee;
+        color: #666;
+      }
+
+      .empty-msg {
+        padding: 60px;
+        text-align: center;
+        color: #aaa;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="admin-container">
+      <div class="admin-header">
+        <div style="display: flex; align-items: center">
+          <h1>
+            <span class="material-icons">manage_accounts</span> 회원 관리 시스템
+          </h1>
+          <div class="info-container">
+            <span class="material-icons info-icon">info</span>
+            <div class="tooltip">
+              <p><b>일반 회원</b> : 게시판에 글을 작성할 수 있습니다.</p>
+              <p>
+                <b>우수 회원</b> : 게시판 글 작성 및 일정을 생성할 수 있습니다.
+              </p>
+              <p>
+                <b>스탭</b> : 게시판 글 작성 및 일정을 생성/삭제할 수 있습니다.
+              </p>
+              <p><b>관리자</b> : 모든 권한 및 회원 관리 권한이 있습니다.</p>
+            </div>
+          </div>
+        </div>
+        <a href="index.html" class="back-btn"
+          ><span class="material-icons">arrow_back</span> 홈으로 돌아가기</a
+        >
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>No.</th>
+              <th>아이디</th>
+              <th>닉네임</th>
+              <th>전화번호</th>
+              <th>성별</th>
+              <th>가입일자</th>
+              <th>회원 등급 수정</th>
+              <th>관리</th>
+            </tr>
+          </thead>
+          <tbody id="memberTableBody"></tbody>
+        </table>
+        <div id="noDataMsg" class="empty-msg" style="display: none">
+          가입된 회원이 아직 없습니다.
+        </div>
+      </div>
+    </div>
+
+    <div id="deleteModal" class="confirm-modal">
+      <div class="modal-content">
+        <span
+          class="material-icons"
+          style="color: var(--sun-red); font-size: 48px; margin-bottom: 10px"
+          >warning</span
+        >
+        <h3>이 회원을 탈퇴 시키겠습니까?</h3>
+        <div class="modal-btns">
+          <button class="btn btn-no" onclick="closeModal()">아니오</button>
+          <button class="btn btn-yes" id="confirmDeleteBtn">예</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let members = JSON.parse(localStorage.getItem("members")) || [];
+      let targetMemberId = null; // 탈퇴 대상 ID를 임시 저장
+
+      function renderMembers() {
+        const tableBody = document.getElementById("memberTableBody");
+        const noDataMsg = document.getElementById("noDataMsg");
+
+        if (members.length === 0) {
+          tableBody.innerHTML = "";
+          noDataMsg.style.display = "block";
+          return;
+        }
+
+        noDataMsg.style.display = "none";
+        tableBody.innerHTML = "";
+
+        members.forEach((member, index) => {
+          const row = document.createElement("tr");
+          const joinDate = member.date || new Date().toLocaleDateString();
+          const currentGrade = member.grade || "일반 회원";
+
+          row.innerHTML = `
+          <td>${index + 1}</td>
+          <td style="font-weight: 600;">${member.id}</td>
+          <td>${member.nick}</td>
+          <td>${member.phone || "-"}</td>
+          <td>${member.gender || "-"}</td>
+          <td style="color: #888;">${joinDate}</td>
+          <td>
+            <select class="grade-select" onchange="updateGrade('${
+              member.id
+            }', this.value)">
+              <option value="일반 회원" ${
+                currentGrade === "일반 회원" ? "selected" : ""
+              }>일반 회원</option>
+              <option value="우수 회원" ${
+                currentGrade === "우수 회원" ? "selected" : ""
+              }>우수 회원</option>
+              <option value="스탭" ${
+                currentGrade === "스탭" ? "selected" : ""
+              }>스탭</option>
+              <option value="관리자" ${
+                currentGrade === "관리자" ? "selected" : ""
+              }>관리자</option>
+            </select>
+          </td>
+          <td>
+            <button class="del-btn" onclick="openDeleteModal('${member.id}')">
+              <span class="material-icons" style="font-size:14px;">person_remove</span> 탈퇴
+            </button>
+          </td>
+        `;
+          tableBody.appendChild(row);
+        });
+      }
+
+      function updateGrade(id, newGrade) {
+        const index = members.findIndex((m) => m.id === id);
+        if (index !== -1) {
+          members[index].grade = newGrade;
+          localStorage.setItem("members", JSON.stringify(members));
+        }
+      }
+
+      // 탈퇴 모달 열기
+      function openDeleteModal(id) {
+        targetMemberId = id;
+        document.getElementById("deleteModal").style.display = "flex";
+      }
+
+      // 탈퇴 모달 닫기
+      function closeModal() {
+        targetMemberId = null;
+        document.getElementById("deleteModal").style.display = "none";
+      }
+
+      // 실제 삭제 실행
+      document.getElementById("confirmDeleteBtn").onclick = function () {
+        if (targetMemberId) {
+          const index = members.findIndex((m) => m.id === targetMemberId);
+          if (index !== -1) {
+            members.splice(index, 1);
+            localStorage.setItem("members", JSON.stringify(members));
+            renderMembers();
+            closeModal();
+            alert("탈퇴 처리가 완료되었습니다.");
+          }
+        }
+      };
+
+      window.onload = renderMembers;
+    </script>
+  </body>
+</html>

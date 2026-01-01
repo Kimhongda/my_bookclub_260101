@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>우리 독서 동호회</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&family=Noto+Sans+KR:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/icon?family=Material+Icons"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --main-purple: #8a7fff;
+        --sun-red: #ff5f5f;
+        --gray: #666;
+        --light-purple: #f3f1ff;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Montserrat", "Noto Sans KR", sans-serif;
+        color: #111;
+        background: #fafafa;
+      }
+
+      /* 네비게이션 */
+      nav {
+        position: fixed;
+        top: 0;
+        width: 100%;
+        background: #fff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 15px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        z-index: 1000;
+      }
+      .left-nav-link {
+        position: absolute;
+        left: 30px;
+        display: none;
+      }
+      .left-nav-link a {
+        background: #333;
+        color: #fff !important;
+        border-radius: 8px;
+        font-weight: 600;
+        padding: 8px 15px;
+        text-decoration: none;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .my-info-link a {
+        background: var(--main-purple) !important;
+      }
+      .nav-links {
+        display: flex;
+        gap: 15px;
+      }
+      nav a {
+        font-weight: 600;
+        color: var(--gray);
+        text-decoration: none;
+        cursor: pointer;
+        transition: 0.3s;
+        padding: 8px 15px;
+        border-radius: 8px;
+        font-size: 14px;
+      }
+      nav a.active {
+        color: var(--main-purple);
+        background: var(--light-purple);
+      }
+      .auth-btn {
+        position: absolute;
+        right: 30px;
+        background: var(--main-purple);
+        color: #fff !important;
+        border-radius: 20px !important;
+        cursor: pointer;
+      }
+
+      /* 페이지 레이아웃 */
+      .page {
+        display: none;
+        min-height: 100vh;
+        padding: 120px 20px 60px;
+        flex-direction: column;
+        align-items: center;
+      }
+      .page.active {
+        display: flex;
+      }
+      .section-title {
+        font-size: 26px;
+        font-weight: 600;
+        margin-bottom: 25px;
+      }
+      .card {
+        background: #fff;
+        padding: 35px;
+        border-radius: 25px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        width: 100%;
+        max-width: 480px;
+      }
+
+      /* 내 정보 상세 스타일 */
+      .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 0;
+        border-bottom: 1px solid #f2f2f2;
+        font-size: 14px;
+        width: 100%;
+      }
+      .edit-badge {
+        background: var(--light-purple);
+        color: var(--main-purple);
+        padding: 4px 8px;
+        border-radius: 5px;
+        font-size: 11px;
+        cursor: pointer;
+        margin-left: 10px;
+        font-weight: 600;
+      }
+      .withdraw-link {
+        margin-top: 30px;
+        color: #bbb;
+        font-size: 12px;
+        cursor: pointer;
+        text-decoration: underline;
+      }
+
+      /* 일정 모아보기 디자인 */
+      .memo-card {
+        background: #fff;
+        padding: 30px 45px;
+        border-radius: 20px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.03);
+        margin-bottom: 25px;
+        text-align: left;
+        width: 100%;
+        max-width: 800px;
+        position: relative;
+      }
+      .memo-card::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 15px;
+        bottom: 15px;
+        width: 8px;
+        background: var(--main-purple);
+        border-radius: 0 10px 10px 0;
+      }
+      .delete-memo-btn {
+        position: absolute;
+        top: 30px;
+        right: 30px;
+        color: #ddd;
+        cursor: pointer;
+        font-size: 24px;
+      }
+      #monthFilterContainer {
+        display: grid;
+        grid-template-columns: repeat(6, 2fr);
+        gap: 8px;
+        width: 100%;
+        max-width: 600px;
+        margin-bottom: 25px;
+      }
+      .month-btn {
+        height: 40px;
+        border: 1px solid var(--main-purple);
+        border-radius: 10px;
+        background: #fff;
+        color: var(--main-purple);
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .month-btn.active {
+        background: var(--main-purple);
+        color: #fff;
+      }
+
+      /* 달력 디자인 */
+      .calendar-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .calendar-table td {
+        height: 50px;
+        text-align: center;
+        cursor: pointer;
+        position: relative;
+      }
+      .day-number {
+        display: inline-block;
+        width: 34px;
+        height: 34px;
+        line-height: 34px;
+        border-radius: 50%;
+      }
+      .today-circle {
+        background: #ffeb3b;
+        color: #000;
+        font-weight: 600;
+      }
+      .selected-circle {
+        border: 2px solid var(--main-purple);
+      }
+      .has-memo::after {
+        content: "";
+        position: absolute;
+        bottom: 5px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 4px;
+        height: 4px;
+        background: var(--main-purple);
+        border-radius: 50%;
+      }
+
+      /* 가이드 및 에러 메시지 */
+      .input-group {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+        gap: 10px;
+        width: 100%;
+      }
+      .guide-text {
+        font-size: 11px;
+        color: #888;
+        width: 150px;
+        text-align: left;
+      }
+      .error-banner {
+        color: var(--sun-red);
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        display: none;
+        text-align: center;
+        width: 100%;
+      }
+      /* 로그인 에러 메시지 전용 스타일 */
+      #loginErrorMsg {
+        color: var(--sun-red);
+        font-size: 12px;
+        margin-top: 10px;
+        text-align: center;
+        display: none;
+      }
+
+      /* 버튼 및 입력 필드 */
+      .input-field {
+        flex: 1;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        font-family: inherit;
+        font-size: 14px;
+        width: 100%;
+      }
+      .primary-btn {
+        background: var(--main-purple);
+        color: white;
+        border: none;
+        padding: 14px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+        margin-top: 10px;
+      }
+      .cancel-btn {
+        background: #eee;
+        color: #333;
+        flex: 1;
+        border-radius: 10px;
+        padding: 14px;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .btn-group {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+        width: 100%;
+      }
+      .btn-group button {
+        flex: 1;
+        margin-top: 0 !important;
+        height: 50px;
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 2000;
+        justify-content: center;
+        align-items: center;
+      }
+
+      /* 게시판 체크박스 스타일 */
+      .admin-checkbox {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+      }
+      <style>
+  /* 네비게이션 바 내부 요소를 가로로 나열 */
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 15px; /* 요소들 사이의 간격 */
+  }
+
+  /* 관리자 페이지와 내 정보가 겹치지 않도록 설정 */
+  #admin-menu, #user-menu {
+    position: static !important; /* 겹치게 만드는 절대 위치 설정을 해제 */
+    display: inline-block;
+    
+  }
+
+  /* 관리자 메뉴가 왼쪽에, 내 정보가 그 오른쪽에 오도록 순서 고정 */
+  #admin-menu {
+    order: 1; 
+    position : relative; /* 겹침 방지 */
+  }
+  #user-menu {
+    order: 2;
+    position : relative; /* 겹침 방지 */
+  }
+  .nav-links {
+    order: 3;
+    display: flex;
+    gap: 10px;
+  }
+  #nav-auth {
+    order: 4;
+    margin-left: auto; /* 로그인 버튼만 맨 오른쪽으로 보냄 */
+  }
+
+  #admin-menu {
+    margin-right : 20px !important;
+    
+  }
+</style>
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div id="admin-menu" class="left-nav-link">
+        <a href="loginservice.html">관리자 페이지</a>
+      </div>
+      <div id="user-menu" class="left-nav-link my-info-link">
+        <a onclick="showPage('my-info-page')">내 정보</a>
+      </div>
+      <div class="nav-links">
+        <a onclick="showPage('home-page')" id="nav-home">홈</a>
+        <a onclick="showPage('schedule-page')" id="nav-schedule">일정 등록</a>
+        <a onclick="showPage('list-page')" id="nav-list">일정 모아보기</a>
+        <a onclick="showPage('board-page')" id="nav-board">게시판</a>
+      </div>
+      <a onclick="handleAuthNav()" id="nav-auth" class="auth-btn">로그인</a>
+    </nav>
+
+    <div id="home-page" class="page active">
+      <h1
+        style="
+          font-size: 42px;
+          margin-bottom: 15px;
+          background: linear-gradient(to right, #8a7fff, #b1aaff);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+        "
+      >
+        우리 독서 동호회
+      </h1>
+      <p style="color: #666; font-size: 18px">
+        문장 사이에서 만나는 우리들의 따뜻한 시간
+      </p>
+    </div>
+
+    <div id="my-info-page" class="page">
+      <div class="section-title">👤 내 정보</div>
+      <div class="card" id="info-card-content" style="max-width: 450px"></div>
+    </div>
+
+    <div id="login-page" class="page">
+      <div class="section-title">로그인</div>
+      <div class="card" style="max-width: 400px">
+        <input
+          type="text"
+          id="loginId"
+          class="input-field"
+          placeholder="아이디"
+          style="margin-bottom: 10px"
+        />
+        <input
+          type="password"
+          id="loginPw"
+          class="input-field"
+          placeholder="비밀번호"
+          style="margin-bottom: 10px"
+        />
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: #666;
+          "
+        >
+          <input type="checkbox" id="rememberMe" />
+          <label for="rememberMe">아이디 기억하기</label>
+        </div>
+        <button onclick="login()" class="primary-btn">로그인</button>
+        <div id="loginErrorMsg">
+          존재하지 않는 아이디이거나 비밀번호가 맞지 않습니다.
+        </div>
+
+        <p
+          style="
+            margin-top: 20px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 14px;
+            color: #888;
+          "
+          onclick="showPage('signup-page')"
+        >
+          <u>회원가입</u>
+        </p>
+      </div>
+    </div>
+
+    <div id="signup-page" class="page">
+      <div class="section-title">회원가입</div>
+      <div id="signupError" class="error-banner">입력 정보를 확인해주세요.</div>
+      <div class="card" style="max-width: 650px">
+        <div class="input-group">
+          <input
+            type="text"
+            id="joinId"
+            class="input-field"
+            placeholder="아이디"
+          /><span class="guide-text">숫자,한글,영어 가능 3~10자</span>
+        </div>
+        <div class="input-group">
+          <input
+            type="password"
+            id="joinPw"
+            class="input-field"
+            placeholder="비밀번호"
+          /><span class="guide-text">10자 이상 입력</span>
+        </div>
+        <div class="input-group">
+          <input
+            type="text"
+            id="joinNick"
+            class="input-field"
+            placeholder="닉네임"
+          /><span class="guide-text">3~10자 입력</span>
+        </div>
+        <div class="input-group">
+          <select id="joinGender" class="input-field">
+            <option value="">성별 선택</option>
+            <option value="여성">여성</option>
+            <option value="남성">남성</option></select
+          ><span class="guide-text">성별을 선택하세요.</span>
+        </div>
+        <div class="input-group">
+          <input
+            type="text"
+            id="joinPhone"
+            class="input-field"
+            placeholder="전화번호(선택)"
+          /><span class="guide-text">미입력 가능</span>
+        </div>
+        <button onclick="signup()" class="primary-btn">가입 완료</button>
+      </div>
+    </div>
+
+    <div id="schedule-page" class="page">
+      <div class="section-title">📅 일정 등록</div>
+      <div class="card">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+          "
+        >
+          <button
+            onclick="changeMonth(-1)"
+            style="
+              border: none;
+              background: none;
+              cursor: pointer;
+              color: var(--main-purple);
+              font-weight: bold;
+            "
+          >
+            &lt;
+          </button>
+          <h3 id="currentMonthText"></h3>
+          <button
+            onclick="changeMonth(1)"
+            style="
+              border: none;
+              background: none;
+              cursor: pointer;
+              color: var(--main-purple);
+              font-weight: bold;
+            "
+          >
+            &gt;
+          </button>
+        </div>
+        <table class="calendar-table" id="calendarBody"></table>
+        <div style="margin-top: 20px">
+          <div
+            id="selectedDateText"
+            style="
+              font-weight: 600;
+              margin-bottom: 10px;
+              color: var(--main-purple);
+            "
+          >
+            날짜를 선택하세요
+          </div>
+          <input
+            type="text"
+            id="memoTitle"
+            class="input-field"
+            placeholder="제목"
+          />
+          <textarea
+            id="memoInput"
+            class="input-field"
+            style="height: 80px; margin-top: 10px"
+            placeholder="내용"
+          ></textarea>
+          <button onclick="saveMemo()" class="primary-btn">저장</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="list-page" class="page">
+      <div class="section-title">📜 일정 모아보기</div>
+      <div id="monthFilterContainer"></div>
+      <div
+        id="memo-list-container"
+        style="
+          width: 100%;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+        "
+      ></div>
+    </div>
+
+    <div id="board-page" class="page">
+      <div class="section-title">📋 자유 게시판</div>
+      <div class="card" style="max-width: 900px; width: 100%">
+        <div
+          id="adminBoardActions"
+          style="text-align: right; margin-bottom: 10px; display: none"
+        >
+          <button
+            class="primary-btn"
+            style="width: auto; padding: 8px 20px; background: var(--sun-red)"
+            onclick="askDeletePosts()"
+          >
+            삭제
+          </button>
+        </div>
+
+        <table style="width: 100%; border-collapse: collapse">
+          <thead>
+            <tr style="border-bottom: 2px solid #f0f0f0; background: #fafafa">
+              <th
+                id="th-check"
+                style="padding: 15px; width: 50px; display: none"
+              >
+                선택
+              </th>
+              <th style="padding: 15px; width: 80px">번호</th>
+              <th style="padding: 15px; text-align: left">제목</th>
+              <th style="padding: 15px; width: 120px">작성자</th>
+              <th style="padding: 15px; width: 120px">날짜</th>
+            </tr>
+          </thead>
+          <tbody id="boardBody"></tbody>
+        </table>
+        <div style="margin-top: 20px; text-align: right">
+          <button
+            class="primary-btn"
+            style="width: auto; padding: 10px 30px"
+            onclick="openBoardModal()"
+          >
+            글쓰기
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="boardWriteModal">
+      <div class="card">
+        <h3 style="margin-bottom: 20px">글쓰기</h3>
+        <input
+          type="text"
+          id="postTitle"
+          class="input-field"
+          placeholder="제목"
+        /><textarea
+          id="postContent"
+          class="input-field"
+          style="height: 200px; margin-top: 10px"
+          placeholder="내용"
+        ></textarea>
+        <div class="btn-group">
+          <button class="cancel-btn" onclick="closeModal('boardWriteModal')">
+            취소</button
+          ><button class="primary-btn" onclick="savePost()">등록</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal" id="postDetailModal">
+      <div class="card">
+        <h3 id="detailTitle" style="color: var(--main-purple)"></h3>
+        <div
+          id="detailInfo"
+          style="
+            font-size: 12px;
+            color: #999;
+            margin: 10px 0;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+          "
+        ></div>
+        <p id="detailContent" style="white-space: pre-wrap"></p>
+        <button class="primary-btn" onclick="closeModal('postDetailModal')">
+          닫기
+        </button>
+      </div>
+    </div>
+
+    <div class="modal" id="deletePostConfirmModal">
+      <div class="card" style="max-width: 400px; text-align: center">
+        <h3>삭제 확인</h3>
+        <p style="margin: 15px 0">체크 표시한 게시글을 삭제하시겠습니까?</p>
+        <div class="btn-group">
+          <button class="cancel-btn" onclick="cancelPostDelete()">
+            아니오
+          </button>
+          <button
+            class="primary-btn"
+            style="background: var(--sun-red)"
+            onclick="confirmDeletePosts()"
+          >
+            예
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="deleteMemoModal">
+      <div class="card" style="max-width: 400px; text-align: center">
+        <h3>삭제 확인</h3>
+        <p style="margin: 15px 0">이 일정을 삭제할까요?</p>
+        <div class="btn-group">
+          <button class="cancel-btn" onclick="closeModal('deleteMemoModal')">
+            아니오</button
+          ><button
+            class="primary-btn"
+            style="background: var(--sun-red)"
+            id="confirmDeleteBtn"
+          >
+            예
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="modal" id="withdrawModal">
+      <div class="card" style="max-width: 400px; text-align: center">
+        <h3>회원 탈퇴</h3>
+        <p style="margin: 15px 0; color: var(--sun-red); font-weight: 600">
+          정말 탈퇴하시겠습니까?
+        </p>
+        <div class="btn-group">
+          <button class="cancel-btn" onclick="closeModal('withdrawModal')">
+            취소</button
+          ><button
+            class="primary-btn"
+            style="background: var(--sun-red)"
+            onclick="confirmWithdraw()"
+          >
+            탈퇴하기
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="editNickModal">
+      <div class="card" style="max-width: 400px; position: relative">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+          "
+        >
+          <h3>닉네임 수정</h3>
+          <span
+            class="material-icons"
+            style="cursor: pointer; color: #999"
+            onclick="closeModal('editNickModal')"
+            >close</span
+          >
+        </div>
+        <div
+          id="nickErrorMsg"
+          style="
+            color: var(--sun-red);
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: none;
+          "
+        >
+          닉네임 조건을 다시 확인해주세요.
+        </div>
+        <p style="font-size: 13px; color: #666; margin-bottom: 15px">
+          닉네임을 한글, 영어, 숫자 3~10 글자로 입력하세요.
+        </p>
+        <input
+          type="text"
+          id="newNickInput"
+          class="input-field"
+          placeholder="새 닉네임 입력"
+        />
+        <div class="btn-group">
+          <button class="primary-btn" onclick="confirmEditNick()">확인</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let members = JSON.parse(localStorage.getItem("members")) || [];
+
+      // --- 아래 3줄을 추가해 주세요 ---
+      const bj = members.find((m) => m.id === "bangjang");
+      if (bj) {
+        bj.level = 3;
+        localStorage.setItem("members", JSON.stringify(members));
+      }
+      // ------------------------------
+
+      // 관리자 계정 생성 (등급 속성 추가: 0:일반, 1:우수, 2:스탭, 3:관리자)
+      if (!members.some((m) => m.id === "bangjang")) {
+        members.push({
+          id: "bangjang",
+          pw: "bangjang1234",
+          nick: "관리자",
+          gender: "남성",
+          phone: "010-1234-5678",
+          date: "2024.01.01",
+          level: 3, // 관리자 등급
+        });
+        localStorage.setItem("members", JSON.stringify(members));
+      }
+
+      let currentUser =
+        JSON.parse(sessionStorage.getItem("currentUser")) || null;
+      let memoData = JSON.parse(localStorage.getItem("bookClubMemos")) || {};
+      let posts = JSON.parse(localStorage.getItem("bookClubPosts")) || [];
+      let currentViewDate = new Date();
+      let selectedDateStr = null;
+      let selectedFilterMonth = new Date().getMonth() + 1;
+
+      // 등급 명칭 변환 함수
+      function getLevelName(level) {
+        const names = ["일반 회원", "우수 회원", "스탭", "관리자"];
+        return names[level] || "일반 회원";
+      }
+
+      function showPage(pageId) {
+        document
+          .querySelectorAll(".page")
+          .forEach((p) => p.classList.remove("active"));
+        document.getElementById(pageId).classList.add("active");
+
+        if (pageId === "login-page") {
+          const savedId = localStorage.getItem("rememberedId");
+          if (savedId) {
+            document.getElementById("loginId").value = savedId;
+            document.getElementById("rememberMe").checked = true;
+          }
+          document.getElementById("loginErrorMsg").style.display = "none";
+        }
+
+        if (pageId === "my-info-page") renderMyInfo();
+        if (pageId === "schedule-page") renderCalendar();
+        if (pageId === "list-page") {
+          renderMonthButtons();
+          renderAllMemos();
+        }
+        if (pageId === "board-page") renderBoard();
+        updateAuthBtn();
+      }
+
+      function renderMyInfo() {
+        if (!currentUser) return;
+        document.getElementById("info-card-content").innerHTML = `
+        <div style="text-align:center; margin-bottom:25px;"><span class="material-icons" style="font-size:80px; color:var(--main-purple);">account_circle</span><h2 style="margin-top:10px;">${
+          currentUser.nick
+        }님, 환영합니다!</h2><p style="color:var(--main-purple); font-weight:600; font-size:14px; margin-top:5px;">${getLevelName(
+          currentUser.level
+        )}</p></div>
+        <div class="info-row"><span>아이디</span><b>${currentUser.id}</b></div>
+        <div class="info-row"><span>닉네임</span><div><b>${
+          currentUser.nick
+        }</b><span class="edit-badge" onclick="editNickname()">수정</span></div></div>
+        <div class="info-row"><span>등급</span><b>${getLevelName(
+          currentUser.level
+        )}</b></div>
+        <div class="info-row"><span>성별</span><b>${
+          currentUser.gender
+        }</b></div>
+        <div class="info-row"><span>전화번호</span><b>${
+          currentUser.phone || "미입력"
+        }</b></div>
+        <div class="info-row"><span>가입일</span><b>${
+          currentUser.date || "정보 없음"
+        }</b></div>
+        <button onclick="handleAuthNav()" class="primary-btn" style="background:#f2f2f2; color:#666; margin-top:30px;">로그아웃</button>
+        <div style="text-align:center;"><span class="withdraw-link" onclick="openModal('withdrawModal')">회원 탈퇴</span></div>
+      `;
+      }
+
+      function editNickname() {
+        document.getElementById("newNickInput").value = currentUser.nick;
+        document.getElementById("nickErrorMsg").style.display = "none";
+        openModal("editNickModal");
+      }
+
+      function confirmEditNick() {
+        const newNick = document.getElementById("newNickInput").value.trim();
+        const nickPattern = /^[a-zA-Z0-9가-힣]{3,10}$/;
+
+        if (nickPattern.test(newNick)) {
+          currentUser.nick = newNick;
+          sessionStorage.setItem("currentUser", JSON.stringify(currentUser));
+
+          const memberIdx = members.findIndex((m) => m.id === currentUser.id);
+          if (memberIdx !== -1) {
+            members[memberIdx].nick = newNick;
+            localStorage.setItem("members", JSON.stringify(members));
+          }
+          alert("닉네임이 수정되었습니다.");
+          closeModal("editNickModal");
+          renderMyInfo();
+        } else {
+          document.getElementById("nickErrorMsg").style.display = "block";
+        }
+      }
+
+      function login() {
+        const id = document.getElementById("loginId").value.trim();
+        const pw = document.getElementById("loginPw").value.trim();
+        const remember = document.getElementById("rememberMe").checked;
+        const errorMsg = document.getElementById("loginErrorMsg");
+
+        const user = members.find((m) => m.id === id && m.pw === pw);
+
+        if (user) {
+          currentUser = user;
+          sessionStorage.setItem("currentUser", JSON.stringify(user));
+
+          if (remember) {
+            localStorage.setItem("rememberedId", id);
+          } else {
+            localStorage.removeItem("rememberedId");
+          }
+
+          errorMsg.style.display = "none";
+          alert(user.nick + "님, 환영합니다!");
+          showPage("home-page");
+        } else {
+          errorMsg.style.display = "block";
+        }
+      }
+
+      function signup() {
+        const id = document.getElementById("joinId").value.trim(),
+          pw = document.getElementById("joinPw").value.trim(),
+          nick = document.getElementById("joinNick").value.trim(),
+          gender = document.getElementById("joinGender").value;
+        if (
+          /^[a-zA-Z0-9가-힣]{3,10}$/.test(id) &&
+          pw.length >= 10 &&
+          nick.length >= 3 &&
+          gender
+        ) {
+          members.push({
+            id,
+            pw,
+            nick,
+            gender,
+            level: 0, // 가입 시 일반 회원 등급 부여
+            phone: document.getElementById("joinPhone").value.trim(),
+            date: new Date().toLocaleDateString(),
+          });
+          localStorage.setItem("members", JSON.stringify(members));
+          alert("가입 성공!");
+          document.getElementById("signupError").style.display = "none";
+          showPage("login-page");
+        } else {
+          document.getElementById("signupError").style.display = "block";
+          window.scrollTo(0, 0);
+        }
+      }
+
+      function updateAuthBtn() {
+        document.getElementById("nav-auth").innerText = currentUser
+          ? "로그아웃"
+          : "로그인";
+
+        // 관리자 페이지는 레벨 3(관리자)만 보임
+        document.getElementById("admin-menu").style.display =
+          currentUser?.level === 3 ? "block" : "none";
+
+        document.getElementById("user-menu").style.display = currentUser
+          ? "block"
+          : "none";
+      }
+
+      function handleAuthNav() {
+        if (currentUser) {
+          currentUser = null;
+          sessionStorage.removeItem("currentUser");
+          showPage("home-page");
+        } else showPage("login-page");
+      }
+
+      function renderCalendar() {
+        const y = currentViewDate.getFullYear(),
+          m = currentViewDate.getMonth(),
+          today = new Date();
+        document.getElementById("currentMonthText").innerText = `${y}년 ${
+          m + 1
+        }월`;
+        const body = document.getElementById("calendarBody");
+        body.innerHTML = "";
+        const firstDay = new Date(y, m, 1).getDay(),
+          lastDate = new Date(y, m + 1, 0).getDate();
+        let day = 1;
+        for (let i = 0; i < 6; i++) {
+          let row = body.insertRow();
+          for (let j = 0; j < 7; j++) {
+            let cell = row.insertCell();
+            if ((i === 0 && j < firstDay) || day > lastDate)
+              cell.innerHTML = "";
+            else {
+              const dateStr = `${y}-${(m + 1).toString().padStart(2, "0")}-${day
+                .toString()
+                .padStart(2, "0")}`;
+              const cls =
+                "day-number" +
+                (y === today.getFullYear() &&
+                m === today.getMonth() &&
+                day === today.getDate()
+                  ? " today-circle"
+                  : "") +
+                (selectedDateStr === dateStr ? " selected-circle" : "");
+              cell.innerHTML = `<span class="${cls}">${day}</span>`;
+              if (memoData[dateStr]) cell.classList.add("has-memo");
+              const d = dateStr;
+              cell.onclick = () => {
+                selectedDateStr = d;
+                renderCalendar();
+                document.getElementById("selectedDateText").innerText = d;
+              };
+              day++;
+            }
+          }
+          if (day > lastDate) break;
+        }
+      }
+
+      function saveMemo() {
+        if (!currentUser) return showPage("login-page");
+        // 권한 체크: 우수회원(1) 이상만 가능
+        if (currentUser.level < 1)
+          return alert("일정 등록은 우수 회원 이상부터 가능합니다.");
+
+        if (!selectedDateStr) return alert("날짜를 선택하세요.");
+        memoData[selectedDateStr] = {
+          title: document.getElementById("memoTitle").value,
+          content: document.getElementById("memoInput").value,
+        };
+        localStorage.setItem("bookClubMemos", JSON.stringify(memoData));
+        alert("저장 완료!");
+        document.getElementById("memoTitle").value = "";
+        document.getElementById("memoInput").value = "";
+        renderCalendar();
+      }
+
+      function renderMonthButtons() {
+        const con = document.getElementById("monthFilterContainer");
+        con.innerHTML = "";
+        for (let i = 1; i <= 12; i++) {
+          const b = document.createElement("button");
+          b.className =
+            "month-btn" + (i === selectedFilterMonth ? " active" : "");
+          b.innerText = i + "월";
+          b.onclick = () => {
+            selectedFilterMonth = i;
+            renderMonthButtons();
+            renderAllMemos();
+          };
+          con.appendChild(b);
+        }
+      }
+
+      function renderAllMemos() {
+        const con = document.getElementById("memo-list-container");
+        con.innerHTML = "";
+        const filtered = Object.keys(memoData)
+          .filter((d) => parseInt(d.split("-")[1]) === selectedFilterMonth)
+          .sort();
+        if (!filtered.length) {
+          con.innerHTML =
+            '<p style="color:#aaa; padding:50px;">일정이 없습니다.</p>';
+          return;
+        }
+        filtered.forEach((d) => {
+          // 삭제 버튼 노출 여부 (스탭(2) 이상만 삭제 버튼 보임)
+          const canDelete = currentUser && currentUser.level >= 2;
+          const deleteBtn = canDelete
+            ? `<span class="material-icons delete-memo-btn" onclick="askDeleteMemo('${d}')">delete_outline</span>`
+            : "";
+
+          con.innerHTML += `<div class="memo-card">${deleteBtn}<div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;"><span class="material-icons" style="font-size:18px; color:var(--main-purple);">calendar_today</span><span style="font-size:14px; color:var(--main-purple); font-weight:600;">${d}</span></div><h4>${memoData[d].title}</h4><p>${memoData[d].content}</p></div>`;
+        });
+      }
+
+      function renderBoard() {
+        const body = document.getElementById("boardBody");
+        const isAdmin = currentUser && currentUser.level === 3;
+
+        // 관리자용 UI 제어
+        document.getElementById("th-check").style.display = isAdmin
+          ? "table-cell"
+          : "none";
+        document.getElementById("adminBoardActions").style.display = isAdmin
+          ? "block"
+          : "none";
+
+        body.innerHTML = "";
+        posts
+          .slice()
+          .reverse()
+          .forEach((p, i) => {
+            const actualIdx = posts.length - 1 - i;
+            let checkCell = isAdmin
+              ? `<td style="padding:15px; text-align:center;"><input type="checkbox" class="admin-checkbox" value="${actualIdx}"></td>`
+              : "";
+
+            body.innerHTML += `<tr style="border-bottom:1px solid #eee;">
+                ${checkCell}
+                <td style="padding:15px; text-align:center;">${
+                  posts.length - i
+                }</td>
+                <td style="padding:15px; color:var(--main-purple); cursor:pointer;" onclick="viewPostDetail(${actualIdx})"><b>${
+              p.title
+            }</b></td>
+                <td style="padding:15px; text-align:center;">${p.author}</td>
+                <td style="padding:15px; text-align:center;">${p.date}</td>
+            </tr>`;
+          });
+      }
+
+      // 관리자용 게시글 삭제 기능
+      function askDeletePosts() {
+        const checkedBoxes = document.querySelectorAll(
+          ".admin-checkbox:checked"
+        );
+        if (checkedBoxes.length === 0)
+          return alert("삭제할 게시글을 선택해주세요.");
+        openModal("deletePostConfirmModal");
+      }
+
+      function cancelPostDelete() {
+        // 체크박스 모두 해제
+        document
+          .querySelectorAll(".admin-checkbox")
+          .forEach((cb) => (cb.checked = false));
+        closeModal("deletePostConfirmModal");
+      }
+
+      function confirmDeletePosts() {
+        const checkedBoxes = document.querySelectorAll(
+          ".admin-checkbox:checked"
+        );
+        let indicesToDelete = Array.from(checkedBoxes).map((cb) =>
+          parseInt(cb.value)
+        );
+
+        // 인덱스 꼬임 방지를 위해 내림차순 정렬 후 삭제
+        indicesToDelete.sort((a, b) => b - a);
+        indicesToDelete.forEach((idx) => {
+          posts.splice(idx, 1);
+        });
+
+        localStorage.setItem("bookClubPosts", JSON.stringify(posts));
+        alert("선택한 게시글이 삭제되었습니다.");
+        closeModal("deletePostConfirmModal");
+        renderBoard();
+      }
+
+      function savePost() {
+        posts.push({
+          title: document.getElementById("postTitle").value,
+          content: document.getElementById("postContent").value,
+          author: currentUser.nick,
+          date: new Date().toLocaleDateString(),
+        });
+        localStorage.setItem("bookClubPosts", JSON.stringify(posts));
+        closeModal("boardWriteModal");
+        renderBoard();
+      }
+
+      function viewPostDetail(idx) {
+        const p = posts[idx];
+        document.getElementById("detailTitle").innerText = p.title;
+        document.getElementById("detailContent").innerText = p.content;
+        // 작성자 및 날짜 정보 추가
+        document.getElementById(
+          "detailInfo"
+        ).innerText = `작성자: ${p.author} | 날짜: ${p.date}`;
+        openModal("postDetailModal");
+      }
+
+      function askDeleteMemo(date) {
+        openModal("deleteMemoModal");
+        document.getElementById("confirmDeleteBtn").onclick = () => {
+          delete memoData[date];
+          localStorage.setItem("bookClubMemos", JSON.stringify(memoData));
+          closeModal("deleteMemoModal");
+          renderAllMemos();
+        };
+      }
+
+      function changeMonth(v) {
+        currentViewDate.setMonth(currentViewDate.getMonth() + v);
+        renderCalendar();
+      }
+
+      function openModal(id) {
+        document.getElementById(id).style.display = "flex";
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).style.display = "none";
+      }
+
+      function openBoardModal() {
+        if (!currentUser) return showPage("login-page");
+        // 전 회원 작성 가능 (level 0 이상)
+        openModal("boardWriteModal");
+      }
+
+      function confirmWithdraw() {
+        members = members.filter((m) => m.id !== currentUser.id);
+        localStorage.setItem("members", JSON.stringify(members));
+        currentUser = null;
+        sessionStorage.removeItem("currentUser");
+        alert("탈퇴 완료.");
+        closeModal("withdrawModal");
+        showPage("home-page");
+      }
+
+      showPage("home-page");
+    </script>
+  </body>
+</html>
